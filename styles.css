@@ -1,0 +1,823 @@
+:root {
+    --bg-main: #7B1E35;
+    --bg-gradient: radial-gradient(circle at top right, #932742 0%, #7B1E35 52%, #5A1325 100%);
+    --bg-card: #FFFDFD;
+    --bg-opened: #1E6B43;
+    --bg-opened-gradient: linear-gradient(155deg, #277E51 0%, #175434 100%);
+    --bg-opened-hover: linear-gradient(155deg, #2E8F5C 0%, #1B613C 100%);
+    --bg-locked: #631629;
+    --guinda-primary: #6E172C;
+    --guinda-dark: #4B0D1C;
+    --guinda-light: #962540;
+    --guinda-soft: #F9ECEF;
+    --text-light: #FFF8F9;
+    --text-soft: #F2D6DD;
+    --text-main: #2D181E;
+    --text-muted: #785B63;
+    --locked-ink: #B38A94;
+    --christmas-green: #6FA37B;
+    --christmas-green-deep: #3E734B;
+    --christmas-green-mint: #A7F3C5;
+    --christmas-gold: #E4B963;
+    --shadow: 0 10px 26px rgba(38, 6, 14, 0.28);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background-color: var(--bg-main);
+    background-image: var(--bg-gradient);
+    color: var(--text-light);
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+}
+
+/* ==========================================
+   PANTALLA DE BIENVENIDA: REGALO GIGANTE
+   ========================================== */
+.intro-screen {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, #9A2844 0%, #72192F 58%, #4C0D1C 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.2rem;
+    text-align: center;
+    z-index: 300;
+    transition: opacity 0.55s ease, visibility 0.55s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.intro-screen.hidden {
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(1.08);
+    pointer-events: none;
+}
+
+.intro-kicker {
+    display: inline-block;
+    background: rgba(255, 248, 249, 0.13);
+    color: var(--christmas-gold);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    padding: 0.42rem 1.1rem;
+    border-radius: 50px;
+    border: 1px solid rgba(228, 185, 99, 0.45);
+    margin-bottom: 1rem;
+}
+
+.intro-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.9rem, 5vw, 2.75rem);
+    color: var(--text-light);
+    line-height: 1.2;
+    max-width: 540px;
+    margin-bottom: 0.6rem;
+    text-shadow: 0 3px 14px rgba(28, 4, 10, 0.4);
+}
+
+.intro-subtitle {
+    color: var(--text-soft);
+    font-size: 0.98rem;
+    max-width: 440px;
+    line-height: 1.5;
+    margin-bottom: 2rem;
+}
+
+.giant-gift-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+    filter: drop-shadow(0 18px 34px rgba(22, 3, 8, 0.5));
+}
+
+.giant-gift-svg {
+    width: clamp(175px, 42vw, 235px);
+    height: clamp(175px, 42vw, 235px);
+    transform-origin: center bottom;
+    animation: idleFloat 2.8s ease-in-out infinite;
+}
+
+.giant-gift-lid {
+    transform-origin: center bottom;
+    transition: transform 0.35s ease;
+}
+
+.giant-gift-btn:hover .giant-gift-svg {
+    animation: gentleShake 0.45s ease-in-out infinite;
+}
+
+.giant-gift-btn:hover .giant-gift-lid {
+    transform: translateY(-4px) rotate(-2deg);
+}
+
+.giant-gift-btn.bursting .giant-gift-svg {
+    animation: intenseShake 0.09s linear infinite !important;
+}
+
+.giant-gift-btn.bursting .giant-gift-lid {
+    animation: lidPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.giant-gift-btn.bursting {
+    animation: giftExpandBurst 0.58s ease-in forwards;
+}
+
+.burst-ring {
+    position: absolute;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    border: 3px solid var(--christmas-gold);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.giant-gift-btn.bursting .burst-ring {
+    animation: ringFlash 0.6s ease-out forwards;
+}
+
+.intro-hint {
+    margin-top: 1.6rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #FFE7B3;
+    letter-spacing: 0.4px;
+    animation: pulseHint 1.8s ease-in-out infinite;
+}
+
+@keyframes idleFloat {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-7px) rotate(1deg); }
+}
+
+@keyframes gentleShake {
+    0%, 100% { transform: rotate(0deg) scale(1.03); }
+    25% { transform: rotate(-3deg) scale(1.04); }
+    75% { transform: rotate(3deg) scale(1.04); }
+}
+
+@keyframes intenseShake {
+    0% { transform: translate(-4px, 2px) rotate(-4deg) scale(1.08); }
+    25% { transform: translate(4px, -3px) rotate(4deg) scale(1.12); }
+    50% { transform: translate(-3px, -2px) rotate(-3deg) scale(1.15); }
+    75% { transform: translate(3px, 3px) rotate(3deg) scale(1.18); }
+    100% { transform: translate(-2px, 1px) rotate(-2deg) scale(1.2); }
+}
+
+@keyframes lidPop {
+    0% { transform: translateY(0) rotate(0deg); }
+    60% { transform: translateY(-18px) rotate(-10deg); }
+    100% { transform: translateY(-55px) rotate(-18deg); opacity: 0; }
+}
+
+@keyframes giftExpandBurst {
+    0% { transform: scale(1); opacity: 1; }
+    75% { transform: scale(1.25); opacity: 1; }
+    100% { transform: scale(1.85); opacity: 0; }
+}
+
+@keyframes ringFlash {
+    0% { transform: scale(0.7); opacity: 0.95; }
+    100% { transform: scale(2.2); opacity: 0; }
+}
+
+@keyframes pulseHint {
+    0%, 100% { opacity: 0.75; transform: translateY(0); }
+    50% { opacity: 1; transform: translateY(-3px); }
+}
+
+/* ==========================================
+   CONTENIDO PRINCIPAL DEL CALENDARIO
+   ========================================== */
+.main-content {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.6s ease 0.15s, transform 0.6s ease 0.15s;
+}
+
+.main-content.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+header {
+    text-align: center;
+    max-width: 620px;
+    margin-bottom: 2.5rem;
+}
+
+.badge {
+    display: inline-block;
+    background-color: rgba(255, 248, 249, 0.14);
+    color: var(--christmas-gold);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 0.42rem 1.05rem;
+    border-radius: 50px;
+    border: 1px solid rgba(228, 185, 99, 0.45);
+    margin-bottom: 0.85rem;
+}
+
+h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.35rem;
+    color: var(--text-light);
+    margin-bottom: 0.65rem;
+    line-height: 1.2;
+    text-shadow: 0 2px 12px rgba(36, 5, 13, 0.35);
+}
+
+header p {
+    color: var(--text-soft);
+    font-size: 0.98rem;
+    line-height: 1.55;
+}
+
+/* Barra de progreso */
+.progress-container {
+    width: 100%;
+    max-width: 400px;
+    margin: 1.5rem auto 0;
+    background: rgba(255, 255, 255, 0.16);
+    height: 9px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--christmas-green), var(--christmas-gold));
+    width: 0%;
+    transition: width 0.5s ease;
+}
+
+.progress-text {
+    font-size: 0.84rem;
+    color: var(--text-soft);
+    margin-top: 0.55rem;
+    font-weight: 500;
+}
+
+/* Grid del Calendario tipo mosaico */
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: minmax(145px, auto);
+    grid-auto-flow: dense;
+    gap: 1rem;
+    width: 100%;
+    max-width: 840px;
+}
+
+@media (min-width: 600px) {
+    .calendar-grid {
+        grid-template-columns: repeat(4, 1fr);
+        grid-auto-rows: 175px;
+        gap: 1.25rem;
+    }
+}
+
+.day-card {
+    width: 100%;
+    height: 100%;
+    min-height: 145px;
+    border-radius: 18px;
+    padding: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    user-select: none;
+    box-shadow: var(--shadow);
+}
+
+@media (min-width: 600px) {
+    .day-card.span-wide {
+        grid-column: span 2;
+    }
+
+    .day-card.span-tall {
+        grid-row: span 2;
+    }
+
+    .day-card.span-wide .christmas-art,
+    .day-card.span-tall .christmas-art {
+        width: 68px;
+        height: 68px;
+    }
+}
+
+.day-top {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.day-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.45rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.art-wrapper {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+
+.christmas-art {
+    width: 56px;
+    height: 56px;
+    transition: transform 0.25s ease;
+}
+
+.day-card:hover .christmas-art {
+    transform: scale(1.08);
+}
+
+.day-status {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    padding: 2.5px 9px;
+    border-radius: 20px;
+}
+
+/* Paleta de colores navideños dentro del SVG */
+.art-white { stroke: #FFFDFD; color: #FFFDFD; }
+.art-gold { stroke: #E8BE66; color: #E8BE66; }
+.art-green { stroke: #84BA90; color: #84BA90; }
+.art-red { stroke: #E06B7D; color: #E06B7D; }
+.fill-gold { fill: #E8BE66; }
+.fill-green { fill: #84BA90; }
+.fill-white { fill: #FFFDFD; }
+.fill-red { fill: #E06B7D; }
+
+/* Estado 1: Disponible para abrir hoy (Aún cerrado) */
+.day-card.available {
+    background: linear-gradient(155deg, #9B2642 0%, #5B1123 100%);
+    color: var(--text-light);
+    border: 1.5px solid rgba(228, 185, 99, 0.55);
+}
+
+.day-card.available .day-status {
+    background: rgba(228, 185, 99, 0.22);
+    color: #FFE7B3;
+    border: 1px solid rgba(228, 185, 99, 0.35);
+}
+
+.day-card.available:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 14px 30px rgba(32, 4, 11, 0.42);
+    border-color: var(--christmas-gold);
+}
+
+/* Estado 2: Ya abierto (Verde navidad con detalles en dorado, menta y blanco) */
+.day-card.opened {
+    background-color: var(--bg-opened);
+    background-image: var(--bg-opened-gradient);
+    color: #F4FFF8;
+    border: 2px solid var(--christmas-gold);
+}
+
+.day-card.opened .art-white { stroke: #FFFFFF; color: #FFFFFF; }
+.day-card.opened .art-gold { stroke: #F3CB72; color: #F3CB72; }
+.day-card.opened .art-green { stroke: var(--christmas-green-mint); color: var(--christmas-green-mint); }
+.day-card.opened .art-red { stroke: #FF94A4; color: #FF94A4; }
+.day-card.opened .fill-gold { fill: #F3CB72; }
+.day-card.opened .fill-green { fill: var(--christmas-green-mint); }
+.day-card.opened .fill-white { fill: #FFFFFF; }
+.day-card.opened .fill-red { fill: #FF94A4; }
+
+.day-card.opened .check-badge {
+    background: var(--christmas-gold);
+    color: #15492D;
+    font-weight: 700;
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    font-size: 0.72rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.day-card.opened .day-status {
+    background: rgba(255, 255, 255, 0.16);
+    color: #E3FCEB;
+    border: 1px solid rgba(167, 243, 197, 0.3);
+}
+
+.day-card.opened:hover {
+    transform: translateY(-3px);
+    background-image: var(--bg-opened-hover);
+}
+
+/* Estado 3: Bloqueado (Fecha futura en tono guinda apagado) */
+.day-card.locked {
+    background-color: var(--bg-locked);
+    color: var(--locked-ink);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    border: 1px dashed rgba(242, 214, 221, 0.25);
+    cursor: not-allowed;
+}
+
+.day-card.locked .art-white,
+.day-card.locked .art-gold,
+.day-card.locked .art-green,
+.day-card.locked .art-red {
+    stroke: #B8919B;
+    color: #B8919B;
+    opacity: 0.72;
+}
+
+.day-card.locked .fill-gold,
+.day-card.locked .fill-green,
+.day-card.locked .fill-white,
+.day-card.locked .fill-red {
+    fill: #B8919B;
+    opacity: 0.72;
+}
+
+.day-card.locked:hover .christmas-art {
+    transform: none;
+}
+
+.day-card.locked .lock-icon {
+    font-size: 0.85rem;
+    opacity: 0.85;
+}
+
+.day-card.locked .day-status {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--locked-ink);
+}
+
+/* Modal de Sorpresa */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(31, 5, 12, 0.72);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.2rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 400;
+    overflow-y: auto;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.modal-content {
+    background: var(--bg-card);
+    width: 100%;
+    max-width: 440px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 24px;
+    padding: 2rem 1.8rem;
+    text-align: center;
+    position: relative;
+    margin: auto;
+    box-shadow: 0 22px 55px rgba(24, 3, 8, 0.45);
+    border: 2px solid var(--christmas-gold);
+    transform: translateY(16px) scale(0.96);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modal-overlay.active .modal-content {
+    transform: translateY(0) scale(1);
+}
+
+.modal-day-tag {
+    display: inline-block;
+    background: var(--guinda-primary);
+    color: #FFF8F9;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.35rem 1rem;
+    border-radius: 50px;
+    border: 1px solid var(--christmas-gold);
+    margin-bottom: 1rem;
+}
+
+.modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.65rem;
+    color: var(--guinda-primary);
+    margin-bottom: 1rem;
+}
+
+.modal-images {
+    display: none;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.modal-images.has-images {
+    display: grid;
+}
+
+.modal-images img {
+    width: 100%;
+    height: 175px;
+    object-fit: cover;
+    border-radius: 14px;
+    border: 1px solid #E8D5DA;
+}
+
+.modal-message {
+    color: var(--text-main);
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+    white-space: pre-line;
+}
+
+.modal-link {
+    display: inline-block;
+    background: #EAF4EC;
+    color: var(--christmas-green-deep);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0.7rem 1.3rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    border: 1px solid rgba(62, 115, 75, 0.3);
+    transition: background 0.2s;
+}
+
+.modal-link:hover {
+    background: #D9ECE0;
+}
+
+.modal-audio {
+    width: 100%;
+    margin-bottom: 1.5rem;
+    border-radius: 12px;
+    accent-color: var(--guinda-primary);
+}
+
+.btn-close {
+    width: 100%;
+    background: var(--guinda-primary);
+    color: white;
+    border: none;
+    padding: 0.85rem;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-close:hover {
+    background: var(--guinda-dark);
+}
+
+/* Toast de aviso */
+.toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    background: #3B0A16;
+    color: #FFF8F9;
+    border: 1px solid var(--christmas-gold);
+    padding: 0.8rem 1.4rem;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    opacity: 0;
+    transform: translate(-50%, 20px);
+    transition: all 0.3s ease;
+    pointer-events: none;
+    z-index: 500;
+    white-space: nowrap;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+/* Controles de prueba */
+.admin-controls {
+    margin-top: 3.5rem;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--text-soft);
+}
+
+.admin-controls button {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 248, 249, 0.28);
+    color: var(--text-soft);
+    padding: 0.42rem 0.95rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.78rem;
+    margin: 0.3rem;
+    transition: all 0.2s ease;
+}
+
+.admin-controls button:hover {
+    border-color: var(--christmas-gold);
+    color: #FFE7B3;
+    background: rgba(255, 255, 255, 0.14);
+}
+/* ==========================================
+   MODAL EN FORMATO VALE / TICKET DORADO
+   ========================================== */
+.modal-content.is-voucher {
+    background: linear-gradient(145deg, #F3D487 0%, #DFB352 48%, #C99834 100%);
+    color: #3D2308;
+    max-width: 660px;
+    width: 95%;
+    padding: 1.5rem 1.4rem;
+    border: 2px solid #8D5F14;
+    box-shadow: 0 24px 60px rgba(24, 3, 8, 0.55);
+    display: grid;
+    grid-template-columns: 1fr 135px;
+    gap: 1.2rem;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    overflow-y: auto;
+}
+
+.voucher-main {
+    border: 2px solid rgba(92, 56, 12, 0.55);
+    border-radius: 14px;
+    padding: 1.25rem 1.1rem;
+    position: relative;
+    background: rgba(255, 249, 224, 0.22);
+}
+
+.voucher-main::before {
+    content: "✦";
+    position: absolute;
+    top: 8px;
+    left: 12px;
+    color: #5C380C;
+    font-size: 0.9rem;
+}
+
+.voucher-main::after {
+    content: "✦";
+    position: absolute;
+    bottom: 8px;
+    right: 12px;
+    color: #5C380C;
+    font-size: 0.9rem;
+}
+
+.voucher-kicker {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #4A2B07;
+    margin-bottom: 0.35rem;
+}
+
+.modal-content.is-voucher .modal-day-tag {
+    background: #4A2B07;
+    color: #F7DE9C;
+    border-color: #7D5110;
+    margin-bottom: 0.65rem;
+}
+
+.modal-content.is-voucher .modal-title {
+    color: #3A2004;
+    font-size: 1.55rem;
+    margin-bottom: 0.65rem;
+}
+
+.modal-content.is-voucher .modal-message {
+    color: #4A2B07;
+    font-weight: 500;
+    margin-bottom: 1rem;
+}
+
+.modal-content.is-voucher .modal-images img {
+    height: 135px;
+    border-color: rgba(92, 56, 12, 0.45);
+}
+
+.voucher-stub {
+    border-left: 2.5px dashed rgba(74, 43, 7, 0.65);
+    padding: 0.8rem 0.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 220px;
+}
+
+.voucher-stub-label {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: #3A2004;
+}
+
+.voucher-stub-number {
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #4A2B07;
+    background: rgba(255, 249, 224, 0.35);
+    padding: 0.3rem 0.6rem;
+    border-radius: 8px;
+    border: 1px solid rgba(74, 43, 7, 0.35);
+}
+
+.modal-content.is-voucher .btn-close {
+    background: #4A2B07;
+    color: #FFF8E7;
+    padding: 0.65rem 0.7rem;
+    font-size: 0.85rem;
+}
+
+.modal-content.is-voucher .btn-close:hover {
+    background: #2E1902;
+}
+
+/* En pantallas pequeñas se apila el talón debajo */
+@media (max-width: 600px) {
+    .modal-content.is-voucher {
+        grid-template-columns: 1fr;
+        max-width: 420px;
+    }
+
+    .voucher-stub {
+        border-left: none;
+        border-top: 2.5px dashed rgba(74, 43, 7, 0.65);
+        padding-top: 1rem;
+        min-height: auto;
+        flex-direction: row;
+        justify-content: space-around;
+    }
+
+    .voucher-stub-label {
+        writing-mode: horizontal-tb;
+        transform: none;
+        font-size: 1rem;
+        letter-spacing: 3px;
+    }
+}
